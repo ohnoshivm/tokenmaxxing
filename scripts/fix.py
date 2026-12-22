@@ -75,14 +75,30 @@ def _sections(text, limit=5):
     return sorted((item for item in sized if item['tokens']), key=lambda item: -item['tokens'])[:limit]
 
 
+def _named_in(text, name):
+    """True when an instruction file names the skill: bare if hyphenated, else in backticks."""
+    escaped = re.escape(name)
+    pattern = rf'(?<![\w-])/?{escaped}(?![\w-])' if '-' in name or ':' in name else rf'`/?{escaped}[`\s]'
+    return re.search(pattern, text, re.IGNORECASE) is not None
+
+
 def _skill_actions(config_dir, since_label, claude_sessions, used, keep, report):
     actions = []
+    instructions = [(item['path'], doctor._read_text(Path(item['path'])))
+                    for item in report['instructions']['files'] if item['loaded_by'] == 'claude']
     for skill in _user_skill_dirs(config_dir):
         name = skill['name']
         if name.casefold() in {item.casefold() for item in keep} or skill['dir'].name.casefold() in {
                 item.casefold() for item in keep}:
             actions.append({'kind': 'skill', 'name': name, 'auto': False, 'est_tokens': 0,
                             'detail': 'kept by --keep'})
+            continue
+        # A skill your always-loaded instructions name is in use even if never invoked by tool call.
+        named = next((path for path, text in instructions
+                      if _named_in(text, name) or _named_in(text, skill['dir'].name)), None)
+        if named:
+            actions.append({'kind': 'skill', 'name': name, 'auto': False, 'est_tokens': 0,
+                            'detail': f'kept: named in {named}'})
             continue
         if claude_sessions < MIN_CLAUDE_SESSIONS:
             actions.append({'kind': 'skill', 'name': name, 'auto': False, 'est_tokens': 0,
@@ -123,6 +139,8 @@ def _suggestions(actions, report):
     for finding in report['findings']:
         if finding['priority'] == 'HIGH' and finding['impact_tokens'] == 0:
             continue  # stacked optimizers are reported above with exact commands
+        if finding.get('kind') in ('skills', 'instructions'):
+            continue  # skills are this plan's auto actions; instruction files are listed above with sections
         actions.append({'kind': finding['priority'].lower(), 'name': 'doctor finding', 'auto': False,
                         'est_tokens': finding['impact_tokens'], 'detail': finding['text']})
     return actions
@@ -345,7 +363,7 @@ def add_arguments(ap):
 
 def run(args):
     config_dir = doctor._config_dir(doctor._home(), getattr(args, 'config_dir', None))
-    version = '2.0.0'
+    version = '2.2.0'
     if getattr(args, 'list', False):
         runs = _list_runs(config_dir)
         if getattr(args, 'json', False):

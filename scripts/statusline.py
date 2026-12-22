@@ -259,18 +259,19 @@ def _print_install(stdout):
         {"statusLine": {"type": "command", "command": command}},
         separators=(", ", ": "),
     )
-    print("Add this snippet to ~/.claude/settings.json:", file=stdout)
+    configured = os.environ.get("CLAUDE_CONFIG_DIR")
+    settings_path = (Path(configured).expanduser() if configured else Path.home() / ".claude") / "settings.json"
+    print("Add this snippet to {}:".format(settings_path), file=stdout)
     print(snippet, file=stdout)
     print("Only one statusline can be active.", file=stdout)
 
-    settings_path = Path.home() / ".claude" / "settings.json"
     try:
         with settings_path.open("r", encoding="utf-8") as handle:
             settings = json.load(handle)
     except (OSError, json.JSONDecodeError):
         settings = None
     if isinstance(settings, dict) and "statusLine" in settings:
-        print("Existing statusLine in ~/.claude/settings.json:", file=stdout)
+        print("Existing statusLine in {}:".format(settings_path), file=stdout)
         print(json.dumps(settings["statusLine"], indent=2, ensure_ascii=False), file=stdout)
     print("This command only prints instructions; it does not change settings files.", file=stdout)
 

@@ -1,8 +1,11 @@
 {
   "schema_version": 1,
-  "research_date": "2026-10-21",
-  "note": "Heuristic price tiers for the audit model mix. Patterns are case-insensitive regexes matched against the model id; first match wins. A premium share is information, not a quality verdict.",
+  "research_date": "2026-12-22",
+  "note": "Heuristic price tiers for the audit model mix. Patterns are case-insensitive regexes matched against the model id; first match wins. A premium share is information, not a quality verdict. 2026-12-22 list prices per 1M input/output: Fable 5.2 $8/$40 (anthropic.com/claude/fable); GPT-6.3 Astra $8/$40 and GPT-6.1 Terra $1/$5 (third-party trackers, not an OpenAI page).",
   "tiers": [
+    {"pattern": "fable", "tier": "premium"},
+    {"pattern": "astra", "tier": "premium"},
+    {"pattern": "terra", "tier": "economy"},
     {"pattern": "opus", "tier": "premium"},
     {"pattern": "sol", "tier": "premium"},
     {"pattern": "sonnet", "tier": "standard"},

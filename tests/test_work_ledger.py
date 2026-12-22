@@ -307,6 +307,9 @@ class ModelTierTests(unittest.TestCase):
         self.assertEqual(audit.model_tier('gpt-6-luna-high'), 'standard')
         self.assertEqual(audit.model_tier('deepseek-v4.1-flash'), 'economy')
         self.assertEqual(audit.model_tier('claude-haiku-4-5'), 'economy')
+        self.assertEqual(audit.model_tier('claude-fable-5-2'), 'premium')
+        self.assertEqual(audit.model_tier('gpt-6.3-astra'), 'premium')
+        self.assertEqual(audit.model_tier('gpt-6.1-terra'), 'economy')
         self.assertEqual(audit.model_tier('something-else'), 'unknown')
 
 

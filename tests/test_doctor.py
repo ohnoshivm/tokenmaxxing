@@ -162,6 +162,17 @@ class DoctorTests(unittest.TestCase):
         self.assertIn('2 coding-behavior optimizers', report['findings'][0]['text'])
         self.assertGreater(report['estimated_always_loaded_tokens'], report['instructions']['claude_tokens'])
 
+    def test_large_skill_metadata_points_to_fix(self):
+        home_patch, registry_patch = self._environment()
+        with home_patch, registry_patch, patch.object(doctor, 'SKILL_METADATA_FINDING_TOKENS', 64):
+            report = doctor.collect_report(self.project, measure=False)
+        finding = next(item for item in report['findings'] if item.get('kind') == 'skills')
+        self.assertEqual(finding['impact_tokens'], 64)
+        self.assertIn('fix', finding['text'])
+        with home_patch, registry_patch:
+            report = doctor.collect_report(self.project, measure=False)
+        self.assertFalse(any(item.get('kind') == 'skills' for item in report['findings']))
+
     def test_one_optimizer_is_not_reported_as_stacking(self):
         self._make_config({'occam@official': True, 'whittle@official': False})
         home_patch, registry_patch = self._environment()
