@@ -26,9 +26,18 @@ class TestInstall(unittest.TestCase):
             m.validate_tool(tool)
             self.assertEqual(len(tool['revision']),40)
 
+    def test_skill_installs_into_claude_config_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ,{'CLAUDE_CONFIG_DIR':str(Path(tmp)/'custom')}), \
+                    patch.object(m,'home_dir',return_value=Path(tmp)):
+                self.assertEqual(m.install_skill(scope='user'),'installed')
+                self.assertTrue((Path(tmp)/'custom/skills/tokenmaxxing/SKILL.md').is_file())
+                self.assertFalse((Path(tmp)/'.claude').exists())
+
     def test_skill_installs_and_skips_existing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with patch.object(m,'home_dir',return_value=Path(tmp)):
+            with patch.dict(os.environ) as env, patch.object(m,'home_dir',return_value=Path(tmp)):
+                env.pop('CLAUDE_CONFIG_DIR',None)
                 self.assertEqual(m.install_skill(scope='user'),'installed')
                 self.assertEqual(m.install_skill(scope='user'),'present')
                 dest=Path(tmp)/'.claude/skills/tokenmaxxing/SKILL.md'
@@ -42,7 +51,8 @@ class TestInstall(unittest.TestCase):
 
     def test_dry_run_does_not_write(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with patch.object(m,'home_dir',return_value=Path(tmp)):
+            with patch.dict(os.environ) as env, patch.object(m,'home_dir',return_value=Path(tmp)):
+                env.pop('CLAUDE_CONFIG_DIR',None)
                 self.assertEqual(m.install_skill(scope='user',dry_run=True),'planned')
                 self.assertFalse((Path(tmp)/'.claude').exists())
                 self.assertEqual(m.stage(m.registry()[0],Path(tmp),dry_run=True),'planned')

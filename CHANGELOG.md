@@ -2,6 +2,15 @@
 
 **Created by [Shivam Kumawat](https://github.com/ohnoshivm) (@ohnoshivm) · AgentKind Labs**
 
+## 2.2.0 — 2026-12-22
+
+- `fix` never archives a skill that your always-loaded `CLAUDE.md`/`AGENTS.md` names. On one real setup it would have archived 103 skills the instructions require; they are now reported as kept.
+- `doctor` reports total skill metadata (often the largest always-loaded cost) and points to `fix`; `fix` no longer lists the instruction file twice.
+- `install`, `status` and `statusline --install` honour `$CLAUDE_CONFIG_DIR`, as `audit`, `doctor`, `fix` and `guard` already did.
+- Model tiers: Claude Fable and GPT-6.x Astra are premium, GPT-6.x Terra is economy. `audit` now prints unclassified model names.
+- Fixed CI: the version smoke test now reads the plugin manifest instead of a hard-coded string; all version fields are 2.2.0.
+- Tests no longer read the host's `CLAUDE_CONFIG_DIR`.
+
 ## 2.1.0 — 2026-10-21
 
 - Added **Provider Quota Activation Engine v2** via `python3 tokenmaxxing.py quota` while preserving existing `reset` commands.

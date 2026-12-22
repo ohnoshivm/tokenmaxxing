@@ -751,6 +751,8 @@ def print_report(r, since_label):
             if mix.get('unknown'):
                 tiers.append('unknown')
             say('  model mix: ' + ' · '.join(f'{tier} {pct(mix.get(tier, 0), 1)}' for tier in tiers))
+            if w.get('unknown_models'):
+                say(f"  unknown models (add to policy/model-tiers.json): {', '.join(w['unknown_models'])}")
         say('')
         sections = [
             ('By model (weighted units)', [f"{m:<28} {fmt(v['weighted_units']):>8}  {v['turns']} turns" for m, v in c['by_model'].items()]),

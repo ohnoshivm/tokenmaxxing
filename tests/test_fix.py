@@ -104,7 +104,20 @@ class FixTest(unittest.TestCase):
         self.assertTrue(manifest['moves'][0]['done'])
         moved = Path(manifest['moves'][0]['dst'])
         self.assertTrue((moved / 'SKILL.md').is_file())
-        self.assertEqual(manifest['version'], '2.0.0')
+        self.assertEqual(manifest['version'], '2.2.0')
+
+    def test_skills_named_in_loaded_instructions_are_kept(self):
+        for name in ('agent-browser', 'audit', 'polish', 'unused'):
+            make_skill(self.config, name)
+        (self.config / 'CLAUDE.md').write_text(
+            'Use agent-browser for pages. Run `audit` before shipping. Polish wording.\n', encoding='utf-8')
+        with environment(self.tmp, self.sessions()):
+            code, _ = cli(args_for(self.config, self.project, apply=True))
+        self.assertEqual(code, 0)
+        self.assertTrue((self.config / 'skills' / 'agent-browser').is_dir())  # hyphenated name, bare
+        self.assertTrue((self.config / 'skills' / 'audit').is_dir())  # single word, in backticks
+        self.assertFalse((self.config / 'skills' / 'polish').exists())  # plain prose word is not a reference
+        self.assertFalse((self.config / 'skills' / 'unused').exists())
 
     def test_keep_is_honoured(self):
         make_skill(self.config, 'unused')

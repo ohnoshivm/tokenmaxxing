@@ -19,6 +19,7 @@ INSTRUCTION_FILE_FINDING_TOKENS = 1_000
 PLUGIN_SKILL_FINDING_COUNT = 5
 PLUGIN_SKILL_FINDING_TOKENS = 500
 AGENT_DESCRIPTION_FINDING_TOKENS = 500
+SKILL_METADATA_FINDING_TOKENS = 5_000
 RISKY_HOOK_EVENTS = ('SessionStart', 'UserPromptSubmit')
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / 'policy' / 'optimizer-registry.json'
 OPTIMIZER_PROFILES = {
@@ -418,9 +419,19 @@ def _findings(report, home=None):
         if item['loaded_by'] == 'claude' and item['tokens'] >= INSTRUCTION_FILE_FINDING_TOKENS:
             findings.append({
                 'priority': 'MEDIUM',
+                'kind': 'instructions',
                 'impact_tokens': item['tokens'],
                 'text': f"{item['path']} is ~{audit.fmt(item['tokens'])} tokens; move rarely-needed sections into a referenced file.",
             })
+    skills = report['skills']
+    if skills['tokens'] >= SKILL_METADATA_FINDING_TOKENS:
+        findings.append({
+            'priority': 'MEDIUM',
+            'kind': 'skills',
+            'impact_tokens': skills['tokens'],
+            'text': f"{skills['count']} skills add ~{audit.fmt(skills['tokens'])} tokens of metadata to every session; "
+                    'run `tokenmaxxing.py fix` to archive the ones unused in the window.',
+        })
     for plugin in report['plugins']:
         if (plugin['skills'] >= PLUGIN_SKILL_FINDING_COUNT or
                 plugin['always_loaded_tokens'] >= PLUGIN_SKILL_FINDING_TOKENS):

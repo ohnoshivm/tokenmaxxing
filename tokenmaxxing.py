@@ -23,6 +23,11 @@ def home_dir():
     return Path.home()
 
 
+def claude_dir():
+    configured = os.environ.get("CLAUDE_CONFIG_DIR")
+    return Path(configured).expanduser() if configured else home_dir()/".claude"
+
+
 def installed_dir():
     return Path(os.environ.get("TOKENMAXXING_HOME", str(home_dir()/".tokenmaxxing"))).expanduser()
 
@@ -89,7 +94,7 @@ def stage(tool, base, *, dry_run=False):
 def install_skill(*, scope, dry_run=False, replace=False):
     source = ROOT/'skills'/'tokenmaxxing'
     if scope == 'user':
-        dest=home_dir()/'.claude'/'skills'/'tokenmaxxing'
+        dest=claude_dir()/'skills'/'tokenmaxxing'
     else:
         dest=ROOT/'.claude'/'skills'/'tokenmaxxing'
     if dry_run:
@@ -126,7 +131,7 @@ def status():
         else: st='not staged'
         say(f"{t['id']}: {st}")
     for scope in ('user','project'):
-        path=(home_dir()/'.claude'/'skills'/'tokenmaxxing') if scope=='user' else ROOT/'.claude'/'skills'/'tokenmaxxing'
+        path=(claude_dir()/'skills'/'tokenmaxxing') if scope=='user' else ROOT/'.claude'/'skills'/'tokenmaxxing'
         say(f"{scope} skill: {'present' if (path/'SKILL.md').is_file() else 'missing'}")
     # This is NOT a claim about active Claude plugin settings or T3 registration.
     say('Native optimizer activation: not managed automatically. T3 Chat setup: manual policy reference.')
@@ -260,7 +265,7 @@ def main(argv=None):
         if selected_module is None:
             return 2
     p=argparse.ArgumentParser(prog='tokenmaxxing',description='Pinned optimizer toolkit and portable token-efficient agent skill')
-    p.add_argument('--version', action='version', version='tokenmaxxing 2.1.0')
+    p.add_argument('--version', action='version', version='tokenmaxxing 2.2.0')
     subs=p.add_subparsers(dest='action',required=True)
     install=subs.add_parser('install',help='Stage pinned upstream repos and install one reusable token-efficiency skill')
     install.add_argument('--scope',choices=('user','project'),default='user')

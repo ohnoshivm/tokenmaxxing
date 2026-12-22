@@ -20,7 +20,7 @@ User skills directly under `<config_dir>/skills/` with **zero** invocations in t
 <config_dir>/tokenmaxxing-archive/<run_id>/skills/<skill-name>/
 ```
 
-Invocation evidence comes from `audit`'s `skills_used`, which counts both `Skill` tool calls and skills you invoke by hand as slash commands. The action is skipped entirely when the window has fewer than 10 Claude sessions, because zero uses is not evidence at that sample size. `--keep` exempts a name.
+Invocation evidence comes from `audit`'s `skills_used`, which counts both `Skill` tool calls and skills you invoke by hand as slash commands. The action is skipped entirely when the window has fewer than 10 Claude sessions, because zero uses is not evidence at that sample size. `--keep` exempts a name. A skill named in an always-loaded instruction file (`CLAUDE.md` and its imports) is kept too: hyphenated or namespaced names match bare, single-word names only in backticks (`` `audit` ``), so prose words like "polish" are not treated as references.
 
 Symlinked skills move as links; the target is never touched.
 

@@ -219,7 +219,7 @@ class StatuslineTests(unittest.TestCase):
             settings.write_text(original, encoding="utf-8")
             output = io.StringIO()
             args = SimpleNamespace(install=True)
-            with mock.patch.dict(os.environ, {"HOME": home}):
+            with mock.patch.dict(os.environ, {"HOME": home, "CLAUDE_CONFIG_DIR": str(settings_dir)}):
                 result = statusline.run(args, stdout=output)
 
             self.assertEqual(result, 0)
@@ -231,7 +231,7 @@ class StatuslineTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as home:
             output = io.StringIO()
-            with mock.patch.dict(os.environ, {"HOME": home}):
+            with mock.patch.dict(os.environ, {"HOME": home, "CLAUDE_CONFIG_DIR": ""}):
                 statusline.run(SimpleNamespace(install=True), stdout=output)
             self.assertFalse((Path(home) / ".claude" / "settings.json").exists())
 

@@ -303,7 +303,8 @@ class TestAudit(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / 'tokenmaxxing.py'), '--version'],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), 'tokenmaxxing 2.0.0')
+        plugin = json.loads((ROOT / 'plugins' / 'tokenmaxxing' / '.claude-plugin' / 'plugin.json').read_text())
+        self.assertEqual(result.stdout.strip(), f"tokenmaxxing {plugin['version']}")
 
         result = subprocess.run([sys.executable, str(ROOT / 'tokenmaxxing.py'), '--help'],
                                 text=True, capture_output=True)
